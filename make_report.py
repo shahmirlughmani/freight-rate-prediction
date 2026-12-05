@@ -1,5 +1,5 @@
-"""Builds report.pdf from the result files. Run after compare.py, explore.py, ablation.py
-and check_unseen_cities.py."""
+"""Builds report.pdf from the result files. Run after compare.py, score.py, explore.py,
+ablation.py and check_unseen_cities.py."""
 from pathlib import Path
 
 import pandas as pd
@@ -7,6 +7,7 @@ from reportlab.lib import colors
 from reportlab.lib.pagesizes import letter
 from reportlab.lib.styles import ParagraphStyle
 from reportlab.lib.units import inch
+from reportlab.lib.utils import ImageReader
 from reportlab.platypus import Image, KeepTogether, Paragraph, SimpleDocTemplate, Table, TableStyle
 
 raw_train = pd.read_csv("data/train_test.csv")
@@ -19,7 +20,9 @@ bias = results.pivot(index="model", columns="test_months", values="bias_pct").lo
 ablation = pd.read_csv("ablation.csv")
 cities = pd.read_csv("unseen_cities_check.csv")
 final = pd.read_csv("validation_predictions.csv")
-december = pd.read_csv("december_chart_predictions.csv")
+december = pd.read_csv("data/december_chart_inputs.csv")
+scorer_chart = "scorer_results/candidate_december.png"
+chart_width, chart_height = ImageReader(scorer_chart).getSize()
 
 best = summary.index[0]
 names = {"lightgbm": "LightGBM, two-part", "random_forest": "Random forest, two-part", "polynomial": "Polynomial ridge"}
@@ -162,10 +165,12 @@ story += [
 
     KeepTogether([
         Paragraph("3. December prediction chart", h2),
-        Image("december_chart.png", width=6.6 * inch, height=6.6 * inch * 4.6 / 9),
+        Image(scorer_chart, width=6.9 * inch, height=6.9 * inch * chart_height / chart_width),
         Paragraph(
-            f"One prediction per day for the fixed lane in <font name='Courier'>december_chart_inputs.csv</font>, from "
-            f"${december['predicted_rate'].iloc[0]:,.0f} on 1 December to ${december['predicted_rate'].iloc[-1]:,.0f} on 31 December.", caption),
+            f"<font name='Courier'>candidate_december.png</font>, produced by the provided <font name='Courier'>score.py</font> "
+            f"from the completed <font name='Courier'>data/december_chart_inputs.csv</font>. The scorer validated both prediction "
+            f"files. The predicted rate goes from ${december['predicted_rate'].iloc[0]:,.0f} on 1 December to "
+            f"${december['predicted_rate'].iloc[-1]:,.0f} on 31 December.", caption),
     ]),
     Paragraph(
         "The chart inputs have no coordinates or market index. Coordinates are looked up by city name, and each day's "

@@ -4,6 +4,8 @@ __pycache__/
 
 # The assessment data is not mine to publish. Put the four provided CSV files in data/.
 data/*.csv
+# Kept: the 31-row December file with predicted_rate filled in by compare.py, as the assessment asks.
+!data/december_chart_inputs.csv
 
 # Rebuilt by clean.py
 cleaned_*.csv

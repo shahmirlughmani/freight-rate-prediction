@@ -21,7 +21,10 @@ final.to_csv("validation_predictions.csv", index=False, lineterminator="\n")
 print("saved validation_predictions.csv:", len(final), "rows,",
       "predicted rates from", final["predicted_rate"].min(), "to", final["predicted_rate"].max())
 
+# The assessment asks for the December predictions to be filled into the provided file itself.
 december = pd.read_csv(f"predictions/december_{best}.csv")
-assert december["predicted_rate"].notna().all()
-december.to_csv("december_chart_predictions.csv", index=False, lineterminator="\n")
-print("saved december_chart_predictions.csv:", len(december), "rows")
+blank = pd.read_csv("data/december_chart_inputs.csv")
+assert list(december.columns) == list(blank.columns) and (december["date"] == blank["date"]).all()
+assert december["predicted_rate"].notna().all() and (december["predicted_rate"] > 0).all()
+december.to_csv("data/december_chart_inputs.csv", index=False, lineterminator="\n")
+print("filled predicted_rate in data/december_chart_inputs.csv:", len(december), "rows")

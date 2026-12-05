@@ -21,6 +21,8 @@ The average rate is about $2,350, and the final model's bias stays within 0.3% i
 ## Run it
 
 Tested with Python 3.13 (pandas 3.1, numpy 2.5, scikit-learn 1.9, lightgbm 4.7, matplotlib 3.11).
+Also run from blank copies of the provided files on pandas 2.3, the range the scorer's own
+requirements pin, with identical final predictions.
 
 ```
 python -m venv .venv
@@ -28,7 +30,9 @@ python -m venv .venv
 pip install -r requirements.txt
 ```
 
-Put the four provided files in `data/` (they are not committed):
+Put the four provided files in `data/`. The three large ones are not committed.
+`data/december_chart_inputs.csv` is committed with its `predicted_rate` column filled in, and
+`compare.py` fills it the same way from a blank copy.
 
 ```
 data/train_test.csv
@@ -44,9 +48,13 @@ python clean.py                  # checks, fixes and features -> cleaned_*.csv
 python train_polynomial.py       # each training script tests on the four windows,
 python train_random_forest.py    # then retrains on all the data and predicts
 python train_lightgbm.py
-python compare.py                # picks the best model -> validation_predictions.csv
-python december_chart.py         # -> december_chart.png
+python compare.py                # picks the best model -> validation_predictions.csv, and fills
+                                 # predicted_rate in data/december_chart_inputs.csv
+python score.py --predictions validation_predictions.csv --december-predictions data/december_chart_inputs.csv
 ```
+
+`score.py` is the scorer provided with the assessment, unchanged. It validates both prediction
+files and draws `scorer_results/candidate_december.png`.
 
 Optional, each runs after `clean.py`:
 
@@ -54,7 +62,7 @@ Optional, each runs after `clean.py`:
 python explore.py                # the patterns behind the features -> calendar_effects.png
 python ablation.py               # what each modelling decision is worth -> ablation.csv
 python check_unseen_cities.py    # cost of a city the model has never seen
-python make_report.py            # rebuilds report.pdf
+python make_report.py            # run last: rebuilds report.pdf from all of the above
 ```
 
 ## Files
@@ -65,10 +73,11 @@ python make_report.py            # rebuilds report.pdf
 | `model.py` | The two-part model and the four test windows, shared by the training scripts |
 | `train_*.py` | One candidate model each: test windows, final fit, predictions |
 | `compare.py` | Compares the candidates and writes the final prediction files |
-| `december_chart.py` | Draws the December chart for the fixed lane |
+| `score.py` | The provided scorer: validates both prediction files and draws the December chart |
 | `explore.py`, `ablation.py`, `check_unseen_cities.py` | Evidence behind the decisions |
 | `validation_predictions.csv` | The 12,000 predictions (`load_id,predicted_rate`) |
-| `december_chart_predictions.csv` | The 31 December predictions for the fixed lane |
+| `data/december_chart_inputs.csv` | The 31 December rows for the fixed lane, `predicted_rate` filled in |
+| `scorer_results/candidate_december.png` | The December chart drawn by `score.py` |
 | `report.pdf` | Validation approach and the December chart |
 
 ## Data issues and what was done
