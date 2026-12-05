@@ -1,0 +1,9 @@
+.venv/
+__pycache__/
+*.pyc
+
+# The assessment data is not mine to publish. Put the four provided CSV files in data/.
+data/*.csv
+
+# Rebuilt by clean.py
+cleaned_*.csv
